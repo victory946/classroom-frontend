@@ -24,6 +24,6 @@ export const MOCK_SUBJECTS: Subject[] = [
     department: "English",
     description: "Comprehensive study of classic and contemporary English literature with critical analysis.",
     createdAt: new Date().toISOString(),
-  },
+  }
 ];
 
