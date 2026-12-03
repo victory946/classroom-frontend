@@ -1,10 +1,10 @@
-import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "@/constant";
+import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "@/constants";
 import { Trash, UploadCloud } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { UploadWidgetProps, UploadWidgetValue } from "@/types";
 
-function Upload({
+function UploadWidget({
   value = null,
   onChange,
   disabled = false,
@@ -149,4 +149,4 @@ function Upload({
   );
 }
 
-export default Upload
+export default UploadWidget;

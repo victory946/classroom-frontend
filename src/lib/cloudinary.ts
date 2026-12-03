@@ -8,7 +8,7 @@ import { source } from "@cloudinary/url-gen/actions/overlay";
 import { text } from "@cloudinary/url-gen/qualifiers/source";
 import { Position } from "@cloudinary/url-gen/qualifiers/position";
 
-import { CLOUDINARY_CLOUD_NAME } from "@/constant";
+import { CLOUDINARY_CLOUD_NAME } from "@/constants";
 
 // Cloudinary instance.
 const cld = new Cloudinary({
