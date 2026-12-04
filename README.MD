@@ -29,6 +29,8 @@ Teachers can post written lessons or announcements and attach pasted/uploaded im
 
 After pulling the backend change, apply the new schema with `npm run db:migrate` from `classroom-backend`.
 
+For production deployments where the frontend and backend use different domains, set the backend `FRONTEND_URL` to the exact HTTPS frontend origin and set the frontend `VITE_BACKEND_BASE_URL` to the backend API base URL. The backend uses cross-site secure cookies for HTTPS frontends. After changing auth configuration, redeploy the backend and sign in again. Some browsers block cross-site cookies regardless of this setting; use a shared custom domain or frontend reverse proxy if sessions still fail.
+
 ### Running the development server.
 
 ```bash
