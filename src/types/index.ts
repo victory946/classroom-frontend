@@ -110,6 +110,26 @@ export type ClassDetails = {
   department?: Department;
   schedules: Schedule[];
   inviteCode?: string;
+  isEnrolled?: boolean;
+};
+
+export type ClassMaterialAttachment = {
+  name: string;
+  url: string;
+  publicId: string;
+  mimeType: string;
+  bytes: number;
+};
+
+export type ClassMaterial = {
+  id: number;
+  classId: number;
+  createdBy: string;
+  title: string;
+  content: string;
+  attachments: ClassMaterialAttachment[];
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type SignUpPayload = {
@@ -118,5 +138,4 @@ export type SignUpPayload = {
   password: string;
   image?: string;
   imageCldPubId?: string;
-  role: UserRole;
 };

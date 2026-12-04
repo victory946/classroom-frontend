@@ -7,7 +7,6 @@ export const authProvider: AuthProvider = {
     email,
     password,
     name,
-    role,
     image,
     imageCldPubId,
   }: SignUpPayload) => {
@@ -17,7 +16,6 @@ export const authProvider: AuthProvider = {
         email,
         password,
         image,
-        role,
         imageCldPubId,
       } as SignUpPayload);
 

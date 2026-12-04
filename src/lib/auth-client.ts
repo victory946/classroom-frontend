@@ -9,7 +9,7 @@ export const authClient = createAuthClient({
         type: USER_ROLES,
         required: true,
         defaultValue: "student",
-        input: true,
+        input: false,
       },
       department: {
         type: "string",

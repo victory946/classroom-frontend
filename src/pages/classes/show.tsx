@@ -1,12 +1,11 @@
 import { AdvancedImage } from "@cloudinary/react";
-import { useShow } from "@refinedev/core";
+import { useGetIdentity, useLink, useShow } from "@refinedev/core";
 import { useTable } from "@refinedev/react-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { useParams } from "react-router";
 
 import { DataTable } from "@/components/refine-ui/data-table/data-table";
-import { ShowButton } from "@/components/refine-ui/buttons/show";
 import {
   ShowView,
   ShowViewHeader,
@@ -17,17 +16,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { bannerPhoto } from "@/lib/cloudinary";
-import { ClassDetails } from "@/types";
+import { UserRole } from "@/types";
+import type { ClassDetails, User } from "@/types";
+import ClassMaterials from "./materials";
 
 type ClassUser = {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role?: string;
   image?: string | null;
 };
 
 const ClassesShow = () => {
+  const { data: currentUser } = useGetIdentity<User>();
+  const Link = useLink();
   const { id } = useParams();
   const classId = id ?? "";
 
@@ -61,21 +64,6 @@ const ClassesShow = () => {
           </div>
         ),
       },
-      {
-        id: "details",
-        size: 140,
-        header: () => <p className="column-title">Details</p>,
-        cell: ({ row }) => (
-          <ShowButton
-            resource="users"
-            recordItemId={row.original.id}
-            variant="outline"
-            size="sm"
-          >
-            View
-          </ShowButton>
-        ),
-      },
     ],
     []
   );
@@ -96,6 +84,9 @@ const ClassesShow = () => {
             value: "student",
           },
         ],
+      },
+      queryOptions: {
+        enabled: currentUser?.role !== UserRole.STUDENT,
       },
     },
   });
@@ -220,30 +211,50 @@ const ClassesShow = () => {
 
         <Separator />
 
-        {/* Join Class Section */}
-        <div className="join">
-          <h2>🎓 Join Class</h2>
+        {currentUser?.role !== UserRole.STUDENT && classDetails.inviteCode && (
+          <div className="space-y-2">
+            <p className="font-medium">Class invite code</p>
+            <Badge variant="outline">{classDetails.inviteCode}</Badge>
+            <p className="text-sm text-muted-foreground">
+              Share this code with students to let them enroll.
+            </p>
+          </div>
+        )}
 
-          <ol>
-            <li>Ask your teacher for the invite code.</li>
-            <li>Click on &quot;Join Class&quot; button.</li>
-            <li>Paste the code and click &quot;Join&quot;</li>
-          </ol>
-        </div>
+        {currentUser?.role !== UserRole.STUDENT && <Separator />}
 
-        <Button size="lg" className="w-full">
-          Join Class
-        </Button>
+        {currentUser?.role === UserRole.STUDENT && (
+          <>
+            <div className="join">
+              <h2>Join Class</h2>
+              <p>Enter the invite code from your instructor to enroll.</p>
+            </div>
+            <Button asChild size="lg" className="w-full">
+              <Link to="/enrollments/join">Join this class</Link>
+            </Button>
+          </>
+        )}
       </Card>
 
-      <Card className="hover:shadow-md transition-shadow">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Enrolled Students</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <DataTable table={studentsTable} paginationVariant="simple" />
-        </CardContent>
-      </Card>
+      {currentUser?.role !== UserRole.STUDENT && (
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Enrolled Students</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DataTable table={studentsTable} paginationVariant="simple" />
+          </CardContent>
+        </Card>
+      )}
+
+      <ClassMaterials
+        classId={classDetails.id}
+        canManage={
+          currentUser?.role === UserRole.ADMIN ||
+          currentUser?.role === UserRole.TEACHER
+        }
+        isEnrolled={classDetails.isEnrolled ?? false}
+      />
     </ShowView>
   );
 };

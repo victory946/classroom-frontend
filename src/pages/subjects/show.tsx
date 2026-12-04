@@ -1,4 +1,4 @@
-import { useLink, useShow } from "@refinedev/core";
+import { useGetIdentity, useLink, useShow } from "@refinedev/core";
 import { useTable } from "@refinedev/react-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -13,7 +13,8 @@ import {
   ShowView,
   ShowViewHeader,
 } from "@/components/refine-ui/views/show-view";
-import type { Department, Subject } from "@/types";
+import { UserRole } from "@/types";
+import type { Department, Subject, User } from "@/types";
 
 type SubjectDetails = {
   subject: Subject & {
@@ -46,6 +47,7 @@ type SubjectUser = {
 };
 
 const SubjectsShow = () => {
+  const { data: currentUser } = useGetIdentity<User>();
   const Link = useLink();
   const { id } = useParams();
   const subjectId = id ?? "";
@@ -209,6 +211,9 @@ const SubjectsShow = () => {
           },
         ],
       },
+      queryOptions: {
+        enabled: currentUser?.role === UserRole.ADMIN,
+      },
     },
   });
 
@@ -228,6 +233,9 @@ const SubjectsShow = () => {
             value: "student",
           },
         ],
+      },
+      queryOptions: {
+        enabled: currentUser?.role === UserRole.ADMIN,
       },
     },
   });
@@ -300,25 +308,27 @@ const SubjectsShow = () => {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Teachers</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DataTable table={teachersTable} paginationVariant="simple" />
-          </CardContent>
-        </Card>
+      {currentUser?.role === UserRole.ADMIN && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card className="hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Teachers</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <DataTable table={teachersTable} paginationVariant="simple" />
+            </CardContent>
+          </Card>
 
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Students</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DataTable table={studentsTable} paginationVariant="simple" />
-          </CardContent>
-        </Card>
-      </div>
+          <Card className="hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Students</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <DataTable table={studentsTable} paginationVariant="simple" />
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </ShowView>
   );
 };

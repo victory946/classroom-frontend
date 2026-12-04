@@ -17,6 +17,18 @@ Refine's hooks and components simplifies the development process and eliminates 
 
 ## Available Scripts
 
+## Access Levels
+
+- **Admin:** manage user roles, create and review departments, subjects, and classes; view system-wide stats.
+- **Teacher:** create classes assigned to themselves, manage their class materials, and view their own classes and teaching details.
+- **Student:** browse active classes, join with an invite code, and view their own enrollments and class materials.
+
+Public registration always creates student accounts. Admins can assign roles from the Users page. Assign the initial admin role through a trusted database operator before using that page.
+
+Teachers can post written lessons or announcements and attach pasted/uploaded images, PDFs, and common office documents. Students must be enrolled to view a class's materials. File uploads use the configured unsigned Cloudinary preset; allow the listed document and image formats in that preset.
+
+After pulling the backend change, apply the new schema with `npm run db:migrate` from `classroom-backend`.
+
 ### Running the development server.
 
 ```bash

@@ -24,15 +24,18 @@ import { CreateView } from "@/components/refine-ui/views/create-view";
 import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
 
 import { Textarea } from "@/components/ui/textarea";
-import { useBack, useList } from "@refinedev/core";
+import { useBack, useGetIdentity, useList } from "@refinedev/core";
 import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
 import { classSchema } from "@/lib/schema";
 import UploadWidget from "@/components/upload-widget";
-import { Subject, User } from "@/types";
+import { UserRole } from "@/types";
+import type { Subject, User } from "@/types";
 import z from "zod";
 
 const ClassesCreate = () => {
   const back = useBack();
+  const { data: currentUser } = useGetIdentity<User>();
 
   const form = useForm({
     resolver: zodResolver(classSchema),
@@ -42,8 +45,17 @@ const ClassesCreate = () => {
     },
     defaultValues: {
       status: "active",
+      teacherId:
+        currentUser?.role === UserRole.TEACHER ? currentUser.id : undefined,
     },
   });
+  const setValue = form.setValue;
+
+  useEffect(() => {
+    if (currentUser?.role === UserRole.TEACHER) {
+      setValue("teacherId", currentUser.id, { shouldValidate: true });
+    }
+  }, [currentUser?.id, currentUser?.role, setValue]);
 
   const {
     refineCore: { onFinish },
@@ -56,7 +68,13 @@ const ClassesCreate = () => {
 
   const onSubmit = async (values: z.infer<typeof classSchema>) => {
     try {
-      await onFinish(values);
+      await onFinish({
+        ...values,
+        teacherId:
+          currentUser?.role === UserRole.TEACHER
+            ? currentUser.id
+            : values.teacherId,
+      });
     } catch (error) {
       console.error("Error creating class:", error);
     }
@@ -82,6 +100,9 @@ const ClassesCreate = () => {
     ],
     pagination: {
       pageSize: 100,
+    },
+    queryOptions: {
+      enabled: currentUser?.role === UserRole.ADMIN,
     },
   });
 
@@ -217,36 +238,38 @@ const ClassesCreate = () => {
                     )}
                   />
 
-                  <FormField
-                    control={control}
-                    name="teacherId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          Teacher <span className="text-orange-600">*</span>
-                        </FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value?.toString()}
-                          disabled={teachersLoading}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select a teacher" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {teachers.map((teacher) => (
-                              <SelectItem key={teacher.id} value={teacher.id}>
-                                {teacher.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {currentUser?.role === UserRole.ADMIN && (
+                    <FormField
+                      control={control}
+                      name="teacherId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Teacher <span className="text-orange-600">*</span>
+                          </FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value?.toString()}
+                            disabled={teachersLoading}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select a teacher" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {teachers.map((teacher) => (
+                                <SelectItem key={teacher.id} value={teacher.id}>
+                                  {teacher.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -327,7 +350,12 @@ const ClassesCreate = () => {
 
                 <Separator />
 
-                <Button type="submit" size="lg" className="w-full">
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={!currentUser || isSubmitting}
+                >
                   {isSubmitting ? (
                     <div className="flex gap-1">
                       <span>Creating Class...</span>

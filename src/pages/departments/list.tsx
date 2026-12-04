@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTable } from "@refinedev/react-table";
+import { useGetIdentity } from "@refinedev/core";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
 import { DataTable } from "@/components/refine-ui/data-table/data-table";
 import { ShowButton } from "@/components/refine-ui/buttons/show";
 import { CreateButton } from "@/components/refine-ui/buttons/create";
+import { UserRole } from "@/types";
+import type { User } from "@/types";
 
 type DepartmentListItem = {
   id: number;
@@ -20,6 +23,7 @@ type DepartmentListItem = {
 };
 
 const DepartmentsList = () => {
+  const { data: currentUser } = useGetIdentity<User>();
   const [searchQuery, setSearchQuery] = useState("");
 
   const departmentColumns = useMemo<ColumnDef<DepartmentListItem>[]>(
@@ -149,7 +153,9 @@ const DepartmentsList = () => {
               onChange={(event) => setSearchQuery(event.target.value)}
             />
           </div>
-          <CreateButton resource="departments" />
+          {currentUser?.role === UserRole.ADMIN && (
+            <CreateButton resource="departments" />
+          )}
         </div>
       </div>
 

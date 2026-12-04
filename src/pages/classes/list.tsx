@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTable } from "@refinedev/react-table";
-import { useList } from "@refinedev/core";
+import { useGetIdentity, useList } from "@refinedev/core";
 
 import {
   Select,
@@ -19,7 +19,8 @@ import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
 import { DataTable } from "@/components/refine-ui/data-table/data-table";
 import { ShowButton } from "@/components/refine-ui/buttons/show";
 
-import { Subject, User } from "@/types";
+import { UserRole } from "@/types";
+import type { Subject, User } from "@/types";
 
 type ClassListItem = {
   id: number;
@@ -39,6 +40,7 @@ const ClassesList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
   const [selectedTeacher, setSelectedTeacher] = useState<string>("all");
+  const { data: currentUser } = useGetIdentity<User>();
 
   const classColumns = useMemo<ColumnDef<ClassListItem>[]>(
     () => [
@@ -164,6 +166,9 @@ const ClassesList = () => {
     pagination: {
       pageSize: 100,
     },
+    queryOptions: {
+      enabled: currentUser?.role === UserRole.ADMIN,
+    },
   });
 
   const subjects = subjectsQuery.data?.data || [];
@@ -260,22 +265,28 @@ const ClassesList = () => {
               </SelectContent>
             </Select>
 
-            <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by teacher" />
-              </SelectTrigger>
+            {currentUser?.role === UserRole.ADMIN && (
+              <Select
+                value={selectedTeacher}
+                onValueChange={setSelectedTeacher}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Filter by teacher" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Teachers</SelectItem>
+                  {teachers.map((teacher) => (
+                    <SelectItem key={teacher.id} value={teacher.name}>
+                      {teacher.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
-              <SelectContent>
-                <SelectItem value="all">All Teachers</SelectItem>
-                {teachers.map((teacher) => (
-                  <SelectItem key={teacher.id} value={teacher.name}>
-                    {teacher.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <CreateButton resource="classes" />
+            {currentUser?.role !== UserRole.STUDENT && (
+              <CreateButton resource="classes" />
+            )}
           </div>
         </div>
       </div>

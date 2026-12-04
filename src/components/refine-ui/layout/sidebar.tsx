@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import {
+  useGetIdentity,
   useLink,
   useMenu,
   useRefineOptions,
@@ -29,10 +30,26 @@ import {
 } from "@refinedev/core";
 import { ChevronRight, ListIcon } from "lucide-react";
 import React from "react";
+import type { User } from "@/types";
+import { UserRole } from "@/types";
+
+const menuItemsByRole: Record<UserRole, string[]> = {
+  [UserRole.ADMIN]: [
+    "dashboard",
+    "users",
+    "departments",
+    "subjects",
+    "classes",
+  ],
+  [UserRole.TEACHER]: ["dashboard", "departments", "subjects", "classes"],
+  [UserRole.STUDENT]: ["dashboard", "classes", "enrollments", "my-classes"],
+};
 
 export function Sidebar() {
   const { open } = useShadcnSidebar();
   const { menuItems, selectedKey } = useMenu();
+  const { data: user } = useGetIdentity<User>();
+  const roleMenuItems = user ? menuItemsByRole[user.role] : [];
 
   return (
     <ShadcnSidebar collapsible="icon" className={cn("border-none")}>
@@ -55,13 +72,15 @@ export function Sidebar() {
           }
         )}
       >
-        {menuItems.map((item: TreeMenuItem) => (
+        {menuItems
+          .filter((item) => roleMenuItems.includes(item.name))
+          .map((item: TreeMenuItem) => (
           <SidebarItem
             key={item.key || item.name}
             item={item}
             selectedKey={selectedKey}
           />
-        ))}
+          ))}
       </ShadcnSidebarContent>
     </ShadcnSidebar>
   );

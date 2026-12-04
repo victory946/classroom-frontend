@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLink, useList } from "@refinedev/core";
+import { useGetIdentity, useLink, useList } from "@refinedev/core";
 import {
   Bar,
   BarChart,
@@ -23,7 +23,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { UserRole } from "@/types";
 import type { Department, Subject, User } from "@/types";
+import { Button } from "@/components/ui/button";
 
 type ClassListItem = {
   id: number;
@@ -39,7 +41,7 @@ type ClassListItem = {
 
 const roleColors = ["#f97316", "#0ea5e9", "#22c55e", "#a855f7"];
 
-const Dashboard = () => {
+const AdminDashboard = () => {
   const Link = useLink();
   const { query: usersQuery } = useList<User>({
     resource: "users",
@@ -390,7 +392,7 @@ const Dashboard = () => {
             {newestTeachers.map((teacher, index) => (
               <Link
                 key={teacher.id}
-                to={`/users/show/${teacher.id}`}
+                to={`/faculty/show/${teacher.id}`}
                 className="flex items-center justify-between rounded-md border border-transparent px-3 py-2 transition-colors hover:border-primary/30 hover:bg-muted/40"
               >
                 <div className="flex items-center gap-3">
@@ -470,6 +472,154 @@ const Dashboard = () => {
       <Separator />
     </div>
   );
+};
+
+type StudentEnrollment = {
+  id: number;
+  class?: {
+    id: number;
+    name: string;
+  };
+  subject?: {
+    name: string;
+  };
+  teacher?: {
+    name: string;
+  };
+};
+
+const TeacherDashboard = () => {
+  const Link = useLink();
+  const { query } = useList<ClassListItem>({
+    resource: "classes",
+    pagination: { pageSize: 10 },
+  });
+  const classes = query.data?.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">Teacher Dashboard</h1>
+        <p className="text-muted-foreground">
+          Your classes and teaching activity.
+        </p>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Classes ({query.data?.total ?? classes.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {query.isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading classes...</p>
+          ) : query.isError ? (
+            <p className="text-sm text-destructive">
+              Failed to load your classes.
+            </p>
+          ) : classes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              You do not have any classes assigned yet.
+            </p>
+          ) : (
+            classes.map((classItem) => (
+              <Link
+                key={classItem.id}
+                to={`/classes/show/${classItem.id}`}
+                className="block rounded-md border p-3 hover:bg-muted/40"
+              >
+                <p className="font-medium">{classItem.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {classItem.subject?.name ?? "No subject"}
+                </p>
+              </Link>
+            ))
+          )}
+          <Button asChild>
+            <Link to="/classes/create">Create a class</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+const StudentDashboard = () => {
+  const Link = useLink();
+  const { query } = useList<StudentEnrollment>({
+    resource: "enrollments",
+    pagination: { pageSize: 5 },
+  });
+  const enrollments = query.data?.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">Student Dashboard</h1>
+        <p className="text-muted-foreground">
+          Browse available classes and keep track of your learning.
+        </p>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>My Classes ({query.data?.total ?? enrollments.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {query.isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading your classes...</p>
+          ) : query.isError ? (
+            <p className="text-sm text-destructive">
+              Failed to load your classes.
+            </p>
+          ) : enrollments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              You have not joined any classes yet.
+            </p>
+          ) : (
+            enrollments.map((enrollment) => (
+              <Link
+                key={enrollment.id}
+                to={`/classes/show/${enrollment.class?.id}`}
+                className="block rounded-md border p-3 hover:bg-muted/40"
+              >
+                <p className="font-medium">
+                  {enrollment.class?.name ?? "Class"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {enrollment.subject?.name ?? "Subject"} ·{" "}
+                  {enrollment.teacher?.name ?? "Teacher"}
+                </p>
+              </Link>
+            ))
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link to="/classes">Browse classes</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/enrollments/mine">View my classes</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+const Dashboard = () => {
+  const { data: user, isLoading } = useGetIdentity<User>();
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">Loading dashboard...</p>;
+  }
+
+  if (user?.role === UserRole.ADMIN) {
+    return <AdminDashboard />;
+  }
+
+  if (user?.role === UserRole.TEACHER) {
+    return <TeacherDashboard />;
+  }
+
+  return <StudentDashboard />;
 };
 
 export default Dashboard;

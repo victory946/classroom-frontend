@@ -41,6 +41,9 @@ import FacultyShow from "./pages/faculty/show";
 import EnrollmentsCreate from "./pages/enrollments/create";
 import EnrollmentsJoin from "./pages/enrollments/join";
 import EnrollmentConfirm from "./pages/enrollments/confirm";
+import { RoleGate } from "./components/refine-ui/role-gate";
+import { UserRole } from "./types";
+import MyClasses from "./pages/enrollments/mine";
 
 function App() {
   return (
@@ -75,6 +78,7 @@ function App() {
                   meta: {
                     label: "Subjects",
                     icon: <BookOpen />,
+                    roles: [UserRole.ADMIN, UserRole.TEACHER],
                   },
                 },
                 {
@@ -85,6 +89,7 @@ function App() {
                   meta: {
                     label: "Departments",
                     icon: <Building2 />,
+                    roles: [UserRole.ADMIN, UserRole.TEACHER],
                   },
                 },
                 {
@@ -92,17 +97,28 @@ function App() {
                   list: "/faculty",
                   show: "/faculty/show/:id",
                   meta: {
-                    label: "Faculty",
+                    label: "Users",
                     icon: <Users />,
+                    roles: [UserRole.ADMIN],
                   },
                 },
                 {
                   name: "enrollments",
-                  list: "/enrollments/create",
+                  list: "/enrollments/join",
                   create: "/enrollments/create",
                   meta: {
-                    label: "Enrollments",
+                    label: "Join a Class",
                     icon: <ClipboardCheck />,
+                    roles: [UserRole.STUDENT],
+                  },
+                },
+                {
+                  name: "my-classes",
+                  list: "/enrollments/mine",
+                  meta: {
+                    label: "My Classes",
+                    icon: <GraduationCap />,
+                    roles: [UserRole.STUDENT],
                   },
                 },
                 {
@@ -113,6 +129,11 @@ function App() {
                   meta: {
                     label: "Classes",
                     icon: <GraduationCap />,
+                    roles: [
+                      UserRole.ADMIN,
+                      UserRole.TEACHER,
+                      UserRole.STUDENT,
+                    ],
                   },
                 },
               ]}
@@ -141,31 +162,123 @@ function App() {
                   <Route path="/" element={<Dashboard />} />
 
                   <Route path="subjects">
-                    <Route index element={<SubjectsList />} />
-                    <Route path="create" element={<SubjectsCreate />} />
-                    <Route path="show/:id" element={<SubjectsShow />} />
+                    <Route
+                      index
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN, UserRole.TEACHER]}>
+                          <SubjectsList />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="create"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN]}>
+                          <SubjectsCreate />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="show/:id"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN, UserRole.TEACHER]}>
+                          <SubjectsShow />
+                        </RoleGate>
+                      }
+                    />
                   </Route>
 
                   <Route path="departments">
-                    <Route index element={<DepartmentsList />} />
-                    <Route path="create" element={<DepartmentsCreate />} />
-                    <Route path="show/:id" element={<DepartmentShow />} />
+                    <Route
+                      index
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN, UserRole.TEACHER]}>
+                          <DepartmentsList />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="create"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN]}>
+                          <DepartmentsCreate />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="show/:id"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN, UserRole.TEACHER]}>
+                          <DepartmentShow />
+                        </RoleGate>
+                      }
+                    />
                   </Route>
 
                   <Route path="faculty">
-                    <Route index element={<FacultyList />} />
-                    <Route path="show/:id" element={<FacultyShow />} />
+                    <Route
+                      index
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN]}>
+                          <FacultyList />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="show/:id"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN]}>
+                          <FacultyShow />
+                        </RoleGate>
+                      }
+                    />
                   </Route>
 
                   <Route path="enrollments">
-                    <Route path="create" element={<EnrollmentsCreate />} />
-                    <Route path="join" element={<EnrollmentsJoin />} />
-                    <Route path="confirm" element={<EnrollmentConfirm />} />
+                    <Route
+                      path="create"
+                      element={
+                        <RoleGate roles={[UserRole.STUDENT]}>
+                          <EnrollmentsCreate />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="join"
+                      element={
+                        <RoleGate roles={[UserRole.STUDENT]}>
+                          <EnrollmentsJoin />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="mine"
+                      element={
+                        <RoleGate roles={[UserRole.STUDENT]}>
+                          <MyClasses />
+                        </RoleGate>
+                      }
+                    />
+                    <Route
+                      path="confirm"
+                      element={
+                        <RoleGate roles={[UserRole.STUDENT]}>
+                          <EnrollmentConfirm />
+                        </RoleGate>
+                      }
+                    />
                   </Route>
 
                   <Route path="classes">
                     <Route index element={<ClassesList />} />
-                    <Route path="create" element={<ClassesCreate />} />
+                    <Route
+                      path="create"
+                      element={
+                        <RoleGate roles={[UserRole.ADMIN, UserRole.TEACHER]}>
+                          <ClassesCreate />
+                        </RoleGate>
+                      }
+                    />
                     <Route path="show/:id" element={<ClassesShow />} />
                   </Route>
                 </Route>

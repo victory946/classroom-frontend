@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTable } from "@refinedev/react-table";
 import { ColumnDef } from "@tanstack/react-table";
+import { useGetIdentity } from "@refinedev/core";
 
 import {
   Select,
@@ -18,10 +19,12 @@ import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
 import { DataTable } from "@/components/refine-ui/data-table/data-table";
 import { ShowButton } from "@/components/refine-ui/buttons/show";
 
-import { Subject } from "@/types";
+import { UserRole } from "@/types";
+import type { Subject, User } from "@/types";
 import { DEPARTMENT_OPTIONS } from "@/constants";
 
 const SubjectListPage = () => {
+  const { data: currentUser } = useGetIdentity<User>();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
 
@@ -164,7 +167,9 @@ const SubjectListPage = () => {
               </SelectContent>
             </Select>
 
-            <CreateButton resource="subjects" />
+            {currentUser?.role === UserRole.ADMIN && (
+              <CreateButton resource="subjects" />
+            )}
           </div>
         </div>
       </div>
